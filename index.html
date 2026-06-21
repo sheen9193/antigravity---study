@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UniSchedule — 대학생 일정 관리</title>
+  <meta name="description" content="과제, 시험, 발표, 퀴즈 일정을 한 곳에서. 대학생을 위한 스마트 일정 관리 프로그램." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <span class="logo-name">UniSchedule</span>
+          <span class="logo-sub">대학생 일정 관리</span>
+        </div>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="사이드바 닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-page="dashboard" id="nav-dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        <span>대시보드</span>
+      </button>
+      <button class="nav-item" data-page="subjects" id="nav-subjects">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+        <span>과목 관리</span>
+      </button>
+      <button class="nav-item" data-page="schedules" id="nav-schedules">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span>전체 일정</span>
+      </button>
+      <button class="nav-item" data-page="urgent" id="nav-urgent">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <span>마감 임박</span>
+        <span class="nav-badge" id="urgentBadge" style="display:none">0</span>
+      </button>
+      <button class="nav-item" data-page="search" id="nav-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <span>검색</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn-export" id="btnExport">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        CSV 내보내기
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-wrapper">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <button class="hamburger" id="hamburger" aria-label="메뉴 열기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+      <div class="topbar-date" id="topbarDate"></div>
+      <div class="topbar-actions">
+        <button class="btn-primary" id="topbarAddBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          일정 추가
+        </button>
+      </div>
+    </header>
+
+    <!-- Pages -->
+    <main class="content">
+      <!-- Dashboard Page -->
+      <section class="page active" id="page-dashboard">
+        <div class="page-header">
+          <h1>대시보드</h1>
+          <p class="page-desc">오늘의 일정 현황을 한눈에 확인하세요</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card stat-total">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value" id="statTotal">0</span>
+              <span class="stat-label">전체 일정</span>
+            </div>
+          </div>
+          <div class="stat-card stat-pending">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value" id="statPending">0</span>
+              <span class="stat-label">진행 중</span>
+            </div>
+          </div>
+          <div class="stat-card stat-done">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value" id="statDone">0</span>
+              <span class="stat-label">완료</span>
+            </div>
+          </div>
+          <div class="stat-card stat-urgent">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value" id="statUrgent">0</span>
+              <span class="stat-label">마감 임박</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="dashboard-card">
+            <div class="card-header">
+              <h2>마감 임박 일정</h2>
+              <span class="card-badge badge-urgent" id="dashUrgentCount">0</span>
+            </div>
+            <div class="schedule-list" id="dashUrgentList">
+              <div class="empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                </svg>
+                <p>마감 임박 일정이 없습니다</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-card">
+            <div class="card-header">
+              <h2>등록된 과목</h2>
+              <span class="card-badge badge-subject" id="dashSubjectCount">0</span>
+            </div>
+            <div class="subject-list-mini" id="dashSubjectList">
+              <div class="empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                </svg>
+                <p>등록된 과목이 없습니다</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Subjects Page -->
+      <section class="page" id="page-subjects">
+        <div class="page-header">
+          <div>
+            <h1>과목 관리</h1>
+            <p class="page-desc">수강 중인 과목을 등록하고 관리하세요</p>
+          </div>
+          <button class="btn-primary" id="btnAddSubject">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            과목 추가
+          </button>
+        </div>
+        <div class="subject-grid" id="subjectGrid">
+          <div class="empty-state full">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+            <p>등록된 과목이 없습니다</p>
+            <span>위의 '과목 추가' 버튼을 눌러 첫 과목을 등록해보세요</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Schedules Page -->
+      <section class="page" id="page-schedules">
+        <div class="page-header">
+          <div>
+            <h1>전체 일정</h1>
+            <p class="page-desc">등록된 모든 일정을 마감일 순으로 확인하세요</p>
+          </div>
+          <div class="filter-group">
+            <select class="filter-select" id="filterSubject">
+              <option value="">전체 과목</option>
+            </select>
+            <select class="filter-select" id="filterType">
+              <option value="">전체 종류</option>
+              <option value="과제">과제</option>
+              <option value="시험">시험</option>
+              <option value="발표">발표</option>
+              <option value="퀴즈">퀴즈</option>
+              <option value="기타">기타</option>
+            </select>
+            <select class="filter-select" id="filterStatus">
+              <option value="">전체 상태</option>
+              <option value="pending">미완료</option>
+              <option value="done">완료</option>
+            </select>
+          </div>
+        </div>
+        <div class="schedule-table-wrap">
+          <div class="schedule-items" id="scheduleItems">
+            <div class="empty-state full">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+              <p>등록된 일정이 없습니다</p>
+              <span>상단의 '일정 추가' 버튼을 눌러 첫 일정을 등록해보세요</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Urgent Page -->
+      <section class="page" id="page-urgent">
+        <div class="page-header">
+          <h1>마감 임박</h1>
+          <p class="page-desc">3일 이내 마감되는 일정과 기한이 지난 일정을 확인하세요</p>
+        </div>
+        <div class="urgent-sections" id="urgentSections">
+          <div class="empty-state full">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <p>마감 임박 일정이 없습니다</p>
+            <span>잘 하고 있어요! 모든 일정이 여유롭습니다 🎉</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Search Page -->
+      <section class="page" id="page-search">
+        <div class="page-header">
+          <h1>검색</h1>
+          <p class="page-desc">과목명, 일정 제목, 메모에서 검색하세요</p>
+        </div>
+        <div class="search-box-wrap">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" id="searchInput" placeholder="검색어를 입력하세요..." autocomplete="off" />
+            <button class="search-clear" id="searchClear" style="display:none">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="search-results" id="searchResults">
+          <div class="empty-state full search-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <p>검색어를 입력해주세요</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Overlay -->
+  <div class="modal-overlay" id="modalOverlay"></div>
+
+  <!-- Subject Modal -->
+  <div class="modal" id="modalSubject" role="dialog" aria-modal="true" aria-labelledby="modalSubjectTitle">
+    <div class="modal-header">
+      <h2 id="modalSubjectTitle">과목 추가</h2>
+      <button class="modal-close" id="closeModalSubject" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form id="formSubject" novalidate>
+        <input type="hidden" id="subjectEditId" />
+        <div class="form-group">
+          <label for="subjectName">과목명 <span class="required">*</span></label>
+          <input type="text" id="subjectName" placeholder="예) 심리학개론" maxlength="50" />
+          <span class="field-error" id="errSubjectName"></span>
+        </div>
+        <div class="form-group">
+          <label for="subjectProf">교수님 이름</label>
+          <input type="text" id="subjectProf" placeholder="예) 김교수" maxlength="30" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="subjectDay">수업 요일</label>
+            <select id="subjectDay">
+              <option value="">선택 안 함</option>
+              <option value="월요일">월요일</option>
+              <option value="화요일">화요일</option>
+              <option value="수요일">수요일</option>
+              <option value="목요일">목요일</option>
+              <option value="금요일">금요일</option>
+              <option value="토요일">토요일</option>
+              <option value="월·수">월·수</option>
+              <option value="화·목">화·목</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="subjectTime">수업 시간</label>
+            <input type="text" id="subjectTime" placeholder="예) 09:00~10:30" maxlength="20" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="cancelModalSubject">취소</button>
+          <button type="submit" class="btn-primary">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Schedule Modal -->
+  <div class="modal modal-wide" id="modalSchedule" role="dialog" aria-modal="true" aria-labelledby="modalScheduleTitle">
+    <div class="modal-header">
+      <h2 id="modalScheduleTitle">일정 추가</h2>
+      <button class="modal-close" id="closeModalSchedule" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form id="formSchedule" novalidate>
+        <input type="hidden" id="scheduleEditId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="schedSubject">과목 <span class="required">*</span></label>
+            <select id="schedSubject">
+              <option value="">과목 선택</option>
+            </select>
+            <span class="field-error" id="errSchedSubject"></span>
+          </div>
+          <div class="form-group">
+            <label for="schedType">일정 종류 <span class="required">*</span></label>
+            <select id="schedType">
+              <option value="">종류 선택</option>
+              <option value="과제">📝 과제</option>
+              <option value="시험">📚 시험</option>
+              <option value="발표">🎤 발표</option>
+              <option value="퀴즈">❓ 퀴즈</option>
+              <option value="기타">📌 기타</option>
+            </select>
+            <span class="field-error" id="errSchedType"></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="schedTitle">일정 제목 <span class="required">*</span></label>
+          <input type="text" id="schedTitle" placeholder="예) 중간고사, 3장 요약 과제" maxlength="100" />
+          <span class="field-error" id="errSchedTitle"></span>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="schedDate">마감 날짜 <span class="required">*</span></label>
+            <input type="date" id="schedDate" />
+            <span class="field-error" id="errSchedDate"></span>
+          </div>
+          <div class="form-group">
+            <label for="schedTime">마감 시간</label>
+            <input type="time" id="schedTime" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>중요도</label>
+          <div class="priority-group" id="priorityGroup">
+            <label class="priority-option">
+              <input type="radio" name="priority" value="높음" id="priHigh" />
+              <span class="priority-label high">🔴 높음</span>
+            </label>
+            <label class="priority-option">
+              <input type="radio" name="priority" value="보통" id="priMid" checked />
+              <span class="priority-label mid">🟡 보통</span>
+            </label>
+            <label class="priority-option">
+              <input type="radio" name="priority" value="낮음" id="priLow" />
+              <span class="priority-label low">🟢 낮음</span>
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="schedMemo">메모</label>
+          <textarea id="schedMemo" placeholder="간단한 메모를 입력하세요..." rows="3" maxlength="300"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="cancelModalSchedule">취소</button>
+          <button type="submit" class="btn-primary">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal modal-sm" id="modalConfirm" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <h2 id="confirmTitle">확인</h2>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMessage" class="confirm-msg"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="confirmNo">취소</button>
+        <button type="button" class="btn-danger" id="confirmYes">삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
